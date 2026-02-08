@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="tr">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Cicekci Dukkani - Giris Yap</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}" />
+</head>
+
+<body class="landing-body">
+    <div class="ambient"></div>
+
+    <div class="landing-container">
+        <div class="landing-hero">
+            <div class="landing-brand">
+                <span class="landing-icon">🌸</span>
+                <h1 class="landing-title">Cicekci Dukkani</h1>
+                <p class="landing-subtitle">Yonetim Paneli</p>
+            </div>
+            <p class="landing-desc">Stok, atik ve satislari tek ekranda takip edin.</p>
+        </div>
+
+        <div class="auth-container">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+            <div class="flash-stack">
+                {% for category, message in messages %}
+                <div class="flash {{ category }}">{{ message }}</div>
+                {% endfor %}
+            </div>
+            {% endif %}
+            {% endwith %}
+
+            <div class="auth-forms">
+                <!-- Login Form -->
+                <form id="login-form" class="auth-form active" method="POST" action="{{ url_for('login') }}">
+                    <div class="form-field">
+                        <label for="login-username">Kullanici Adi</label>
+                        <input type="text" id="login-username" name="username" required autocomplete="username"
+                            placeholder="admin" />
+                    </div>
+
+                    <div class="form-field">
+                        <label for="login-password">Sifre</label>
+                        <input type="password" id="login-password" name="password" required
+                            autocomplete="current-password" placeholder="••••••••" />
+                    </div>
+
+                    <button type="submit" class="auth-button">Giris Yap</button>
+                </form>
+            </div>
+        </div>
+
+        <footer class="landing-footer">
+            <span>Basit, hizli ve yerel calisir.</span>
+            <span>Veriler: SQLite</span>
+        </footer>
+    </div>
+
+    <script src="{{ url_for('static', filename='auth.js') }}"></script>
+</body>
+
+</html>

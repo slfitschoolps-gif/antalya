@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="page-head">
+  <div>
+    <h1>Stok Yonetimi</h1>
+    <p class="lead">Urunlerinizi tanimlayin ve stok seviyelerini guncelleyin.</p>
+  </div>
+</section>
+
+<section class="split">
+  <div class="card">
+    <div class="card-head">
+      <h2>Urun Listesi</h2>
+      <span class="tag">Canli Stok</span>
+    </div>
+    {% if products %}
+    <table>
+      <thead>
+        <tr>
+          <th>Urun</th>
+          <th>Stok</th>
+          <th>Minimum</th>
+          <th>Fiyat</th>
+          <th>Islem</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in products %}
+        <tr class="{% if item.stock <= item.min_stock %}low{% endif %}">
+          <td>{{ item.name }}</td>
+          <td>{{ '%.2f'|format(item.stock) }} {{ item.unit }}</td>
+          <td>{{ '%.2f'|format(item.min_stock) }} {{ item.unit }}</td>
+          <td>{{ '%.2f'|format(item.price) }} TL</td>
+          <td>
+            <form method="post" action="{{ url_for('delete_product', product_id=item.id) }}" style="display:inline;"
+              onsubmit="return confirm('{{ item.name }} urununu silmek istediginizden emin misiniz?');">
+              <button type="submit" class="btn-danger"
+                style="padding: 0.25rem 0.75rem; font-size: 0.875rem;">Sil</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p class="muted">Henuz urun eklenmedi.</p>
+    {% endif %}
+  </div>
+
+  <div class="stack">
+    <div class="card">
+      <h2>Yeni Urun Ekle</h2>
+      <form method="post" action="{{ url_for('add_product') }}" class="form-grid">
+        <label>
+          Urun adi
+          <input type="text" name="name" placeholder="Orkide, Lale..." required />
+        </label>
+        <label>
+          Birim
+          <input type="text" name="unit" placeholder="adet, demet" />
+        </label>
+        <label>
+          Minimum stok
+          <input type="number" name="min_stock" step="0.01" min="0" placeholder="0" />
+        </label>
+        <label>
+          Satis fiyati (TL)
+          <input type="number" name="price" step="0.01" min="0" placeholder="0" />
+        </label>
+        <div class="form-actions">
+          <button type="submit">Urunu Kaydet</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2>Stok Girisi / Duzeltme</h2>
+      <form method="post" action="{{ url_for('add_stock') }}" class="form-grid">
+        <label>
+          Urun
+          <select name="product_id" required>
+            <option value="">Urun secin</option>
+            {% for item in products %}
+            <option value="{{ item.id }}">{{ item.name }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        <label>
+          Miktar
+          <input type="number" name="qty" step="0.01" min="0" placeholder="0" required />
+        </label>
+        <label>
+          Hareket tipi
+          <select name="type" required>
+            <option value="purchase">Stok Girisi</option>
+            <option value="adjustment">Stok Duzeltme</option>
+          </select>
+        </label>
+        <label>
+          Not
+          <input type="text" name="note" placeholder="Ithalat, sayim..." />
+        </label>
+        <div class="form-actions">
+          <button type="submit">Kaydet</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}

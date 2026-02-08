@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <section class="page-head">
+    <div>
+      <h1>Satis Yonetimi</h1>
+      <p class="lead">Birden fazla urunle hizli satis kaydi olusturun.</p>
+    </div>
+  </section>
+
+  <section class="stack">
+    <div class="card">
+      <div class="card-head">
+        <h2>Yeni Satis</h2>
+        <span class="tag">Stoktan dusulur</span>
+      </div>
+
+      {% if products %}
+        <form method="post" class="sale-form">
+          <table class="form-table">
+            <thead>
+              <tr>
+                <th>Urun</th>
+                <th>Miktar</th>
+                <th>Birim Fiyat</th>
+                <th>Tutar</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="sale-items">
+              <tr class="sale-row">
+                <td>
+                  <select name="product_id">
+                    <option value="">Urun secin</option>
+                    {% for item in products %}
+                      <option value="{{ item.id }}" data-price="{{ '%.2f'|format(item.price) }}">
+                        {{ item.name }}
+                      </option>
+                    {% endfor %}
+                  </select>
+                </td>
+                <td><input type="number" name="qty" step="0.01" min="0" placeholder="0" /></td>
+                <td><input type="number" name="price" step="0.01" min="0" placeholder="0" /></td>
+                <td class="line-total" data-line-total>0.00</td>
+                <td>
+                  <button type="button" class="icon" data-remove-item title="Satiri sil">
+                    Sil
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="sale-footer">
+            <button type="button" class="button ghost" data-add-item>Satir ekle</button>
+            <div class="sale-total">
+              Toplam: <strong><span data-sale-total>0.00</span> TL</strong>
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <label>
+              Not
+              <input type="text" name="note" placeholder="Odeme tipi, teslimat..." />
+            </label>
+            <div class="form-actions">
+              <button type="submit">Satisi Kaydet</button>
+            </div>
+          </div>
+        </form>
+      {% else %}
+        <p class="muted">Satis girmek icin once urun ekleyin.</p>
+      {% endif %}
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2>Son Satislar</h2>
+        <span class="tag">Kayitlar</span>
+      </div>
+      {% if sales_list %}
+        <table>
+          <thead>
+            <tr>
+              <th>Tarih</th>
+              <th>Kalem</th>
+              <th>Urunler</th>
+              <th>Toplam</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in sales_list %}
+              <tr>
+                <td>{{ row.created_at }}</td>
+                <td>{{ row.item_count }}</td>
+                <td>{{ row.items or '-' }}</td>
+                <td>{{ '%.2f'|format(row.total) }} TL</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      {% else %}
+        <p class="muted">Henuz satis yok.</p>
+      {% endif %}
+    </div>
+  </section>
+
+  <template id="sale-row-template">
+    <tr class="sale-row">
+      <td>
+        <select name="product_id">
+          <option value="">Urun secin</option>
+          {% for item in products %}
+            <option value="{{ item.id }}" data-price="{{ '%.2f'|format(item.price) }}">
+              {{ item.name }}
+            </option>
+          {% endfor %}
+        </select>
+      </td>
+      <td><input type="number" name="qty" step="0.01" min="0" placeholder="0" /></td>
+      <td><input type="number" name="price" step="0.01" min="0" placeholder="0" /></td>
+      <td class="line-total" data-line-total>0.00</td>
+      <td>
+        <button type="button" class="icon" data-remove-item title="Satiri sil">
+          Sil
+        </button>
+      </td>
+    </tr>
+  </template>
+{% endblock %}

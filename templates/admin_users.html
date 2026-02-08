@@ -1,0 +1,180 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="hero">
+    <div>
+        <p class="eyebrow">لوحة التحكم</p>
+        <h1>إدارة المستخدمين</h1>
+        <p class="lead">عرض وإدارة جميع حسابات المستخدمين</p>
+    </div>
+    <div class="hero-actions">
+        <button class="button" onclick="showAddUserModal()">إضافة مستخدم جديد</button>
+    </div>
+</section>
+
+<section class="card">
+    <div class="card-head">
+        <h2>قائمة المستخدمين</h2>
+        <span class="tag">{{ users|length }} مستخدم</span>
+    </div>
+
+    {% if users %}
+    <table>
+        <thead>
+            <tr>
+                <th>اسم المستخدم</th>
+                <th>الاسم الكامل</th>
+                <th>الصلاحية</th>
+                <th>تاريخ الإنشاء</th>
+                <th>الإجراءات</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for user in users %}
+            <tr>
+                <td><strong>{{ user.username }}</strong></td>
+                <td>{{ user.full_name }}</td>
+                <td>
+                    {% if user.is_admin %}
+                    <span class="badge admin">مسؤول</span>
+                    {% else %}
+                    <span class="badge user">مستخدم</span>
+                    {% endif %}
+                </td>
+                <td>{{ user.created_at }}</td>
+                <td>
+                    <div class="action-buttons">
+                        <button class="button-small edit-user-btn" type="button" data-user-id="{{ user.id }}"
+                            data-username="{{ user.username }}" data-fullname="{{ user.full_name }}">
+                            تعديل
+                        </button>
+                        {% if user.id != session.get('user_id') %}
+                        <form method="POST" action="{{ url_for('admin_delete_user', user_id=user.id) }}"
+                            style="display: inline;" onsubmit="return confirm('هل أنت متأكد من حذف هذا المستخدم؟');">
+                            <button type="submit" class="button-small danger">حذف</button>
+                        </form>
+                        {% endif %}
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p class="muted">لا يوجد مستخدمين.</p>
+    {% endif %}
+</section>
+
+<!-- Add User Modal -->
+<div id="addUserModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>إضافة مستخدم جديد</h2>
+            <button class="modal-close" onclick="closeAddUserModal()">&times;</button>
+        </div>
+        <form method="POST" action="{{ url_for('admin_add_user') }}">
+            <div class="form-field">
+                <label for="add-username">اسم المستخدم</label>
+                <input type="text" id="add-username" name="username" required />
+            </div>
+
+            <div class="form-field">
+                <label for="add-fullname">الاسم الكامل</label>
+                <input type="text" id="add-fullname" name="full_name" required />
+            </div>
+
+            <div class="form-field">
+                <label for="add-password">كلمة المرور</label>
+                <input type="password" id="add-password" name="password" required minlength="6" />
+            </div>
+
+            <div class="modal-actions">
+                <button type="button" class="button ghost" onclick="closeAddUserModal()">إلغاء</button>
+                <button type="submit" class="button">إضافة</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Edit User Modal -->
+<div id="editUserModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>تعديل المستخدم</h2>
+            <button class="modal-close" onclick="closeEditUserModal()">&times;</button>
+        </div>
+        <form id="editUserForm" method="POST">
+            <div class="form-field">
+                <label>اسم المستخدم</label>
+                <input type="text" id="edit-username" readonly disabled />
+            </div>
+
+            <div class="form-field">
+                <label for="edit-fullname">الاسم الكامل</label>
+                <input type="text" id="edit-fullname" name="full_name" required />
+            </div>
+
+            <div class="form-field">
+                <label for="edit-password">كلمة المرور الجديدة (اتركها فارغة للإبقاء على القديمة)</label>
+                <input type="password" id="edit-password" name="password" minlength="6" />
+            </div>
+
+            <div class="modal-actions">
+                <button type="button" class="button ghost" onclick="closeEditUserModal()">إلغاء</button>
+                <button type="submit" class="button">حفظ التغييرات</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    function showAddUserModal() {
+        document.getElementById('addUserModal').style.display = 'flex';
+    }
+
+    function closeAddUserModal() {
+        document.getElementById('addUserModal').style.display = 'none';
+    }
+
+    function showEditUserModal(userId, username, fullName) {
+        const modal = document.getElementById('editUserModal');
+        const form = document.getElementById('editUserForm');
+
+        form.action = `/admin/users/edit/${userId}`;
+        document.getElementById('edit-username').value = username;
+        document.getElementById('edit-fullname').value = fullName;
+        document.getElementById('edit-password').value = '';
+
+        modal.style.display = 'flex';
+    }
+
+    function closeEditUserModal() {
+        document.getElementById('editUserModal').style.display = 'none';
+    }
+
+    // Event delegation for edit buttons
+    document.addEventListener('DOMContentLoaded', function () {
+        document.querySelectorAll('.edit-user-btn').forEach(btn => {
+            btn.addEventListener('click', function () {
+                const userId = this.dataset.userId;
+                const username = this.dataset.username;
+                const fullName = this.dataset.fullname;
+                showEditUserModal(userId, username, fullName);
+            });
+        });
+    });
+
+    // Close modal when clicking outside
+    window.onclick = function (event) {
+        const addModal = document.getElementById('addUserModal');
+        const editModal = document.getElementById('editUserModal');
+
+        if (event.target === addModal) {
+            closeAddUserModal();
+        }
+        if (event.target === editModal) {
+            closeEditUserModal();
+        }
+    }
+</script>
+{% endblock %}

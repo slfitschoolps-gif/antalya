@@ -1,0 +1,22 @@
+# PythonAnywhere Configuration Notes
+# ===================================
+# هذا الملف للمرجعية فقط - ليس ملف تكوين
+
+# معلومات مهمة للنشر:
+# ----------------------
+
+# 1. Python Version: 3.10 أو أحدث
+# 2. WSGI File: استخدم محتوى wsgi_configuration.py
+# 3. Static Files Mapping:
+#    URL: /static/
+#    Directory: /home/YOUR_USERNAME/antalya-cicik/static/
+
+# 4. Environment Variables (في ملف WSGI):
+#    SECRET_KEY = 'your-secret-key-here'
+
+# 5. Database Location:
+#    ~/antalya-cicik/data/flower_shop.sqlite
+
+# 6. بعد كل تحديث:
+#    - اضغط Reload في Web tab
+#    - تحقق من Error log إذا حدثت مشاكل

@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="tr">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Cicekci Dukkani Yonetim Programi</title>
+
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}" />
+</head>
+
+<body>
+  <div class="ambient"></div>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo-container {% if session.get('is_admin') %}admin{% else %}user{% endif %}">
+        <span class="logo-icon">🌸</span>
+        <div class="logo-text">
+          <span class="brand-title">Cicekci Dukkani</span>
+          <span class="brand-sub">Yonetim Paneli</span>
+        </div>
+      </div>
+    </div>
+
+    <button class="mobile-toggle" aria-label="Menu" id="mobile-toggle">
+      <span class="hamburger"></span>
+    </button>
+
+    <div class="nav-backdrop" id="nav-backdrop"></div>
+
+    <nav class="nav" id="main-nav">
+      <a href="{{ url_for('dashboard') }}" class="{% if request.path == '/' %}active{% endif %}">Genel Bakis</a>
+      <a href="{{ url_for('products') }}"
+        class="{% if request.path.startswith('/products') %}active{% endif %}">Stok</a>
+      <a href="{{ url_for('waste') }}" class="{% if request.path.startswith('/waste') %}active{% endif %}">Atik</a>
+      <a href="{{ url_for('sales') }}" class="{% if request.path.startswith('/sales') %}active{% endif %}">Satis</a>
+      <a href="{{ url_for('reports') }}"
+        class="{% if request.path.startswith('/reports') %}active{% endif %}">Raporlar</a>
+      {% if session.get('is_admin') %}
+      <a href="{{ url_for('admin_users') }}"
+        class="{% if request.path.startswith('/admin') %}active{% endif %} admin-link">Kullanicilar</a>
+      {% endif %}
+      <span class="nav-divider"></span>
+      <span class="user-display">{{ session.get('full_name', 'Kullanici') }}</span>
+      <a href="{{ url_for('logout') }}" class="logout-link">Cikis</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    <div class="flash-stack">
+      {% for category, message in messages %}
+      <div class="flash {{ category }}">{{ message }}</div>
+      {% endfor %}
+    </div>
+    {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="footer">
+    <span>Basit, hizli ve yerel calisir.</span>
+    <span>Veriler: SQLite</span>
+  </footer>
+
+  <script src="{{ url_for('static', filename='nav.js') }}"></script>
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+
+</html>

@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="page-head">
+  <div>
+    <h1>Gunluk Raporlar</h1>
+    <p class="lead">Son 30 gunun satis ve atik ozetleri.</p>
+  </div>
+</section>
+
+<section class="split">
+  <div class="card">
+    <div class="card-head">
+      <h2>Gunluk Satis</h2>
+      <span class="tag">TL</span>
+    </div>
+    {% if daily_sales %}
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>Tarih</th>
+            <th>Satis Adedi</th>
+            <th>Toplam</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in daily_sales %}
+          <tr>
+            <td>{{ row.day }}</td>
+            <td>{{ row.count }}</td>
+            <td>{{ '%.2f'|format(row.total) }} TL</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <p class="muted">Henuz satis verisi yok.</p>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <h2>Gunluk Atik</h2>
+      <span class="tag">Miktar</span>
+    </div>
+    {% if daily_waste %}
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>Tarih</th>
+            <th>Toplam Atik</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in daily_waste %}
+          <tr>
+            <td>{{ row.day }}</td>
+            <td>{{ '%.2f'|format(row.qty) }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <p class="muted">Henuz atik verisi yok.</p>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

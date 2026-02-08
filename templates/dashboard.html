@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <section class="hero">
+    <div>
+      <p class="eyebrow">Gunluk Durum</p>
+      <h1>Cicekci Dukkani Yonetimi</h1>
+      <p class="lead">Stok, atik ve satislari tek ekranda takip edin.</p>
+    </div>
+    <div class="hero-actions">
+      <a class="button ghost" href="{{ url_for('products') }}">Stok Guncelle</a>
+      <a class="button" href="{{ url_for('sales') }}">Satis Kaydet</a>
+    </div>
+  </section>
+
+  <section class="grid">
+    <div class="card stat">
+      <span>Bugun Satis</span>
+      <strong>{{ '%.2f'|format(today_sales_total) }} TL</strong>
+      <small>Guncel toplam</small>
+    </div>
+    <div class="card stat">
+      <span>Bugun Atik</span>
+      <strong>{{ '%.2f'|format(today_waste_qty) }}</strong>
+      <small>Toplam miktar</small>
+    </div>
+    <div class="card stat">
+      <span>Kritik Stok</span>
+      <strong>{{ low_stock|length }}</strong>
+      <small>Minimum seviyenin altinda</small>
+    </div>
+    <div class="card stat">
+      <span>Urun Sayisi</span>
+      <strong>{{ products|length }}</strong>
+      <small>Aktif urunler</small>
+    </div>
+  </section>
+
+  <section class="split">
+    <div class="card">
+      <div class="card-head">
+        <h2>Kritik Stok Listesi</h2>
+        <span class="tag">Oncelik</span>
+      </div>
+      {% if low_stock %}
+        <table>
+          <thead>
+            <tr>
+              <th>Urun</th>
+              <th>Stok</th>
+              <th>Minimum</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in low_stock %}
+              <tr class="low">
+                <td>{{ item.name }}</td>
+                <td>{{ '%.2f'|format(item.stock) }} {{ item.unit }}</td>
+                <td>{{ '%.2f'|format(item.min_stock) }} {{ item.unit }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      {% else %}
+        <p class="muted">Kritik stok yok. Her sey yolunda.</p>
+      {% endif %}
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2>Son Satislar</h2>
+        <a class="link" href="{{ url_for('sales') }}">Tum satislar</a>
+      </div>
+      {% if recent_sales %}
+        <table>
+          <thead>
+            <tr>
+              <th>Tarih</th>
+              <th>Urunler</th>
+              <th>Toplam</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for sale in recent_sales %}
+              <tr>
+                <td>{{ sale.created_at }}</td>
+                <td>{{ sale.items or 'Tek kalem' }}</td>
+                <td>{{ '%.2f'|format(sale.total) }} TL</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      {% else %}
+        <p class="muted">Henuz satis kaydi yok.</p>
+      {% endif %}
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <h2>Son Atik Kayitlari</h2>
+      <a class="link" href="{{ url_for('waste') }}">Atik kayitlari</a>
+    </div>
+    {% if recent_waste %}
+      <table>
+        <thead>
+          <tr>
+            <th>Tarih</th>
+            <th>Urun</th>
+            <th>Miktar</th>
+            <th>Not</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for waste in recent_waste %}
+            <tr>
+              <td>{{ waste.created_at }}</td>
+              <td>{{ waste.name }}</td>
+              <td>{{ '%.2f'|format(waste.qty) }} {{ waste.unit }}</td>
+              <td>{{ waste.note or '-' }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p class="muted">Henuz atik kaydi yok.</p>
+    {% endif %}
+  </section>
+{% endblock %}

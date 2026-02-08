@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="page-head">
+  <div>
+    <h1>Atik Kayitlari</h1>
+    <p class="lead">Gunluk zayiatlari kaydedin ve stoktan dusurun.</p>
+  </div>
+</section>
+
+<section class="split">
+  <div class="card">
+    <h2>Yeni Atik Girisi</h2>
+    <form method="post" class="form-grid">
+      <label>
+        Urun
+        <select name="product_id" required>
+          <option value="">Urun secin</option>
+          {% for item in products %}
+          <option value="{{ item.id }}">{{ item.name }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>
+        Miktar
+        <input type="number" name="qty" step="0.01" min="0" placeholder="0" required />
+      </label>
+      <label>
+        Not
+        <input type="text" name="note" placeholder="solma, kirilma..." />
+      </label>
+      <div class="form-actions">
+        <button type="submit">Atik Kaydet</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <h2>Son Atiklar</h2>
+      <span class="tag">Guncel liste</span>
+    </div>
+    {% if waste_list %}
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>Tarih</th>
+            <th>Urun</th>
+            <th>Miktar</th>
+            <th>Not</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in waste_list %}
+          <tr>
+            <td>{{ row.created_at }}</td>
+            <td>{{ row.name }}</td>
+            <td>{{ '%.2f'|format(row.qty) }} {{ row.unit }}</td>
+            <td>{{ row.note or '-' }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <p class="muted">Henuz atik kaydi yok.</p>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}
